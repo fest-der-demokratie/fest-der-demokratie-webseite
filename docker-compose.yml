@@ -1,26 +1,18 @@
-# Fest der Demokratie website — stack for Portainer.
+# Fest der Demokratie website — deployed by Coolify from this file.
 #
 # The image is built and pushed to GHCR by .github/workflows/docker.yml on every push to main,
 # tagged with an increasing version number (matching git tag vN). Production runs a fixed
 # version, never :latest. The workflow rewrites the tag below after each build, commits it
-# and calls the Portainer webhook, which redeploys this stack from git.
-# No ports are published: Nginx Proxy Manager reaches the container over the shared
-# network. In NPM, create a proxy host forwarding to:
-#   scheme http, host fest-der-demokratie-webseite, port 80
+# and calls the Coolify deploy API, which redeploys this file from git.
+# No ports or networks are declared: Coolify connects the container to its Traefik proxy.
+# The domains (service web, port 80) are set on the application in Coolify.
 
 services:
   web:
     image: ghcr.io/fest-der-demokratie/fest-der-demokratie-webseite:28
-    container_name: fest-der-demokratie-webseite
     restart: unless-stopped
-    networks:
-      - nginx-proxy-manager
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
       interval: 30s
       timeout: 5s
       retries: 3
-
-networks:
-  nginx-proxy-manager:
-    external: true
